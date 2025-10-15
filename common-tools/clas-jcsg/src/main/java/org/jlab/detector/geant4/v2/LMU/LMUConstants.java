@@ -8,7 +8,7 @@ public class LMUConstants {
 
     private final static String CCDBPATH = "/geometry/urwell/";
     
-    public final static int NREGIONS    = 6;    //number of regions 
+    public final static int NREGIONS    = 6;    //number of regions (1 & 6 are GEM, 2-5 are URWELL) 
     public final static int NLAYERS     = 2;    //number of layers per region (SHOULD BE AN ARRAY)
 
     public final static double XSIZE = 10;
@@ -17,22 +17,45 @@ public class LMUConstants {
     public final static double XENLARGEMENT = 0.1; // cm
     public final static double YENLARGEMENT = 0.1;  // cm
     public final static double ZENLARGEMENT = 0.1; // cm
-   
-    // Chamber volumes  and materials (units are cm)
-    public final static double[] CHAMBERVOLUMESTHICKNESS = {0.0025, 0.0005,0.3,                                // window
-                                                            0.0025, 0.0005,0.4,                                // cathode
-                                                            0.0005, 0.005, 0.0005,                             // uRWell + DlC
-                                                            0.0005, 0.005, 0.0005,                             // Capacitive sharing layer1
-                                                            0.0005, 0.005, 0.0005,                             // Capacitive sharing layer2
-                                                            0.005,  0.0005,0.005, 0.005,  0.0005,0.005, 0.005, // Readout
-                                                            0.0127, 0.128, 0.0125};                              // support
-    public final static String[] CHAMBERVOLUMESNAME = {"window_kapton", "window_Al", "window_gas",
-           "cathode_kapton", "cathode_Al", "cathode_gas",
-           "muRwell_Cu", "muRwell_kapton", "muRwell_dlc", 
-           "capa_sharing_layer1_glue","capa_sharing_layer1_Cr","capa_sharing_layer1_kapton",
-           "capa_sharing_layer2_glue","capa_sharing_layer2_Cr","capa_sharing_layer2_kapton",
-           "readout1_glue", "readout1_Cu", "readout1_kapton", "readout2_glue", "readout2_Cu", "readout2_kapton", "readout3_glue",
-           "support_skin1_g10", "support_honeycomb_nomex", "support_skin2_g10"};
+
+    public static double[] CHAMBERVOLUMESTHICKNESS;
+    public static String[] CHAMBERVOLUMESNAME;
+          
+        public final static double[] GEM_CHAMBERVOLUMESTHICKNESS = {0.0025, 0.0005,0.3,                       // window
+                                                                0.005, 0.0005,0.3,                            // cathode
+                                                                0.005, 0.05, 0.005,                           // GEM layer 1
+                                                                0.005, 0.05, 0.005,                           // GEM layer 2
+                                                                0.005, 0.05, 0.005, 0.0028,                   // GEM layer 3
+                                                                0.0037,  0.1, 0.0037,                         // Readout1
+                                                                0.0125, 0.1, 0.0037};                         // Readout2
+
+                                                            
+       
+        public final static double[] URWELL_CHAMBERVOLUMESTHICKNESS = {0.0025, 0.0005,0.3,                   // window
+                                                               0.005, 0.0005,0.3,                            // cathode
+                                                               0.0001, 0.005,                                // uRWell
+                                                               0.0005, 0.0028,                               // DlC
+                                                               0.0009, 0.0028,                               // Capacitive sharing layer1
+                                                               0.0029, 0.0075,                               // Capacitive sharing layer2
+                                                               0.0037,  0.1, 0.0037,                         // Readout1
+                                                               0.0125, 0.1, 0.0037};                         // Readout2
+
+        public final static String[] GEM_CHAMBERVOLUMESNAME = {"window_kapton", "window_Al", "window_gas",
+                                                               "cathode_kapton", "cathode_Cu", "cathode_gas",
+                                                               "gem1_Cu", "gem1_kapton", "gem1_Cu",
+                                                               "gem2_Cu", "gem2_kapton", "gem2_Cu",
+                                                               "gem3_Cu", "gem3_kapton", "gem3_Cu", "gem3_glue",
+                                                               "readout1_Cu", "readout1_g10", "readout1_Cu", 
+                                                               "readout2_glue", "readout2_g10", "readout2_Cu"};                                                       
+
+        public final static String[] URWELL_CHAMBERVOLUMESNAME = {"window_kapton", "window_Al", "window_gas",
+                                                          "cathode_kapton", "cathode_Cu", "cathode_gas",
+                                                          "muRwell_Cu", "muRwell_kapton",
+                                                          "dlc_dlc", "dlc_glue",
+                                                          "capa_sharing_layer1_Cu","capa_sharing_layer1_glue",
+                                                          "capa_sharing_layer2_Cu","capa_sharing_layer2_glue",
+                                                          "readout1_Cu", "readout1_g10", "readout1_Cu", 
+                                                          "readout2_glue", "readout2_g10", "readout2_Cu"};        
 
     // URWELL position in the CLAS12 frame 
     public final static double DIST2TGT[] = new double[NREGIONS];
@@ -44,7 +67,22 @@ public class LMUConstants {
     public final static double PITCH = 0.1 ;       // cm
     public final static double[] STEREOANGLE = {0, 90, 45};   // deg
     
-    
+    static {
+      for (int region = 1; region <= 6; region++) {
+          initializeChamberArraysForRegion(region);
+      }
+  }
+
+  public static void initializeChamberArraysForRegion(int region) {
+      if (region == 1 || region == 6) { // GEM detectors
+          CHAMBERVOLUMESTHICKNESS = GEM_CHAMBERVOLUMESTHICKNESS;
+          CHAMBERVOLUMESNAME = GEM_CHAMBERVOLUMESNAME;
+      } else { // URWELL detectors
+          CHAMBERVOLUMESTHICKNESS = URWELL_CHAMBERVOLUMESTHICKNESS;
+          CHAMBERVOLUMESNAME = URWELL_CHAMBERVOLUMESNAME;
+      }
+  }
+
     
     /*
      * @return String a path to a directory in CCDB of the format {@code "/geometry/detector/"}
@@ -84,10 +122,8 @@ public class LMUConstants {
                 
                 DIST2TGT[i] = 10 + 9*i;  
   
-            }
-
-    
+            }  
     }
+   }
 
-
-}
+  
